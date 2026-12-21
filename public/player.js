@@ -106,7 +106,8 @@ function render() {
   $('qLabel').textContent = `Round ${st.round + 1} of ${st.totalRounds}`;
   $('qText').textContent = st.question ? st.question.text : '';
 
-  const viewKey = st.phase + ':' + st.round;
+  // Include whether my result has arrived, so the reveal re-frames once it does.
+  const viewKey = st.phase + ':' + st.round + (st.phase === 'reveal' ? ':' + !!(team.result && team.result.lat != null) : '');
   const newView = viewKey !== lastViewKey;
   lastViewKey = viewKey;
 
@@ -139,8 +140,8 @@ function render() {
     }
     L.marker(a, { icon: answerIcon(), zIndexOffset: 1000 }).addTo(layer);
     if (newView) {
-      if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { maxZoom: 8, paddingTopLeft: [40, 40], paddingBottomRight: [40, 190] });
-      else map.setView(a, 5);
+      if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { maxZoom: 8, paddingTopLeft: [40, 40], paddingBottomRight: [40, 200], animate: false });
+      else map.setView(a, 5, { animate: false });
     }
     $('sheet').classList.remove('hidden');
     $('sAnswer').textContent = q.answer ? `🍷 ${q.answer}` : '🍷 Here is the answer';

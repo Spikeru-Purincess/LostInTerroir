@@ -1,26 +1,33 @@
 // Shared bits for the player and moderator pages.
-// Map images. CARTO now needs an API key, so we use OpenStreetMap (with place names)
-// and Esri's light grey base map (without place names). Neither needs a key.
+// Map images (no API keys needed). Esri's topographic map with place names by default,
+// Esri's light grey base map when place names are hidden, and OpenStreetMap as a backup.
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
 const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const TILES = {
-  labels: { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: OSM_ATTR, maxNativeZoom: 19 },
+  labels: {
+    url: ESRI + 'World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+    attribution: '&copy; Esri, HERE, Garmin, USGS, OpenStreetMap',
+    maxNativeZoom: 18,
+  },
   noLabels: {
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
+    url: ESRI + 'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap',
     maxNativeZoom: 16,
   },
+  backup: { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: OSM_ATTR, maxNativeZoom: 19 },
 };
 
-function makeTiles(map, labels) {
+function makeTiles(map, labels, style) {
   if (map._tiles) map.removeLayer(map._tiles);
-  const t = TILES[labels ? 'labels' : 'noLabels'];
+  style = style || (labels ? 'labels' : 'noLabels');
+  const t = TILES[style];
   map._labels = labels;
   map._tiles = L.tileLayer(t.url, { attribution: t.attribution, maxNativeZoom: t.maxNativeZoom, maxZoom: 19 }).addTo(map);
-  // If the no-labels map can't be loaded, fall back to the normal map.
-  if (!labels) {
+  // If Esri's map can't be loaded, fall back to OpenStreetMap.
+  if (style !== 'backup') {
     let loaded = 0, failed = 0;
     map._tiles.on('tileload', () => loaded++);
-    map._tiles.on('tileerror', () => { if (++failed >= 4 && loaded === 0) makeTiles(map, true); });
+    map._tiles.on('tileerror', () => { if (++failed >= 4 && loaded === 0) makeTiles(map, labels, 'backup'); });
   }
 }
 

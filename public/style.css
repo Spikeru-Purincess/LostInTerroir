@@ -64,7 +64,7 @@ textarea { resize: vertical; min-height: 60px; }
 }
 .map-hint.ok { background: var(--ok); }
 .result-sheet {
-  position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 600;
+  position: absolute; left: 10px; right: 10px; bottom: 28px; z-index: 600;
   background: #fff; border-radius: 16px; padding: 16px 18px; box-shadow: 0 8px 24px rgba(0,0,0,.2);
 }
 .result-sheet .answer { font-size: 1.3rem; font-weight: 750; color: var(--wine); }

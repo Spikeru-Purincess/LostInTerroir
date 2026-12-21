@@ -41,4 +41,4 @@ The repository includes `render.yaml` for [Render](https://render.com)'s free pl
 
 The free plan sleeps after about 15 minutes without visitors and forgets the game when it does. Open the moderator page a minute before the quiz to wake it. Your saved questions come back automatically from the laptop you saved them on.
 
-Map data © OpenStreetMap contributors. The map without place names is Esri's World Light Gray Base.
+Maps: Esri World Topographic Map (default) and World Light Gray Base (when place names are hidden), with OpenStreetMap as a backup.
