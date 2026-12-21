@@ -15,7 +15,7 @@ const DEFAULT_ROUND_SECONDS = Number(process.env.ROUND_SECONDS || 60);
 const MAX_POINTS = 1000;
 const POINTS_SCALE_KM = Number(process.env.POINTS_SCALE_KM || 1000);
 const pointsFor = (km) => Math.round(MAX_POINTS * Math.exp(-km / POINTS_SCALE_KM));
-const MAP_STYLES = ['topo', 'standard', 'satellite', 'terrain', 'natgeo', 'vintage', 'grey'];
+const MAP_STYLES = ['standard', 'topo', 'satellite', 'terrain', 'natgeo', 'vintage', 'grey'];
 const DATA_FILE = path.join(__dirname, 'data', 'questions.json');
 
 const app = express();
@@ -47,7 +47,7 @@ function saveQuestions() {
 
 const state = {
   questions: loadQuestions(),
-  mapStyle: 'topo',        // map style for everyone, chosen by the moderator
+  mapStyle: 'standard',        // map style for everyone, chosen by the moderator
   roundSeconds: DEFAULT_ROUND_SECONDS, // length of the next round; the moderator can change it
   phase: 'lobby',          // lobby | question | reveal | final
   round: -1,               // index into questions

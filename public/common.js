@@ -4,8 +4,8 @@ const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
 const ESRI_ATTR = '&copy; Esri, HERE, Garmin, USGS, OpenStreetMap';
 const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const MAP_STYLES = {
-  topo:      { name: 'Topographic (Esri)', url: ESRI + 'World_Topo_Map/MapServer/tile/{z}/{y}/{x}', attribution: ESRI_ATTR, maxNativeZoom: 18 },
   standard:  { name: 'Standard (OpenStreetMap)', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: OSM_ATTR, maxNativeZoom: 19 },
+  topo:      { name: 'Topographic (Esri)', url: ESRI + 'World_Topo_Map/MapServer/tile/{z}/{y}/{x}', attribution: ESRI_ATTR, maxNativeZoom: 18 },
   satellite: { name: 'Satellite, no place names (Esri)', url: ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', attribution: '&copy; Esri, Maxar, Earthstar Geographics', maxNativeZoom: 18 },
   terrain:   { name: 'Terrain (OpenTopoMap)', url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', attribution: '&copy; <a href="https://opentopomap.org">OpenTopoMap</a>, OpenStreetMap', maxNativeZoom: 17 },
   natgeo:    { name: 'National Geographic style (Esri)', url: ESRI + 'NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}', attribution: '&copy; Esri, National Geographic, Garmin, HERE', maxNativeZoom: 16 },
@@ -13,7 +13,7 @@ const MAP_STYLES = {
   vintage:   { name: 'Vintage atlas (our own style)', url: ESRI + 'NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}', attribution: '&copy; Esri, National Geographic, Garmin, HERE', maxNativeZoom: 16, look: 'vintage' },
   grey:      { name: 'Plain grey, few place names (Esri)', url: ESRI + 'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', attribution: ESRI_ATTR, maxNativeZoom: 16 },
 };
-const DEFAULT_STYLE = 'topo';
+const DEFAULT_STYLE = 'standard';
 
 function makeTiles(map, style, isBackup = false) {
   if (map._tiles) map.removeLayer(map._tiles);
