@@ -180,3 +180,7 @@ label.check input { width: auto; }
 
 .style-picker { display: grid; gap: 8px; }
 .style-picker select { font: inherit; padding: 10px 12px; border: 1px solid #d8cabd; border-radius: 10px; background: #fff; }
+
+/* Vintage atlas map style */
+.tiles-vintage { filter: sepia(.6) saturate(1.05) contrast(1.05) brightness(1.02); }
+.leaflet-container.map-vintage { background: #e9dcc0; }

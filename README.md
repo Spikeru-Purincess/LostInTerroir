@@ -41,4 +41,4 @@ The repository includes `render.yaml` for [Render](https://render.com)'s free pl
 
 The free plan sleeps after about 15 minutes without visitors and forgets the game when it does. Open the moderator page a minute before the quiz to wake it. Your saved questions come back automatically from the laptop you saved them on.
 
-Map styles (chosen on the moderator page): Esri Topographic (default), OpenStreetMap, Esri Satellite, OpenTopoMap terrain, Esri National Geographic and Esri Light Gray. If a style can't load, the map falls back to OpenStreetMap.
+Map styles (chosen on the moderator page): Esri Topographic (default), OpenStreetMap, Esri Satellite, OpenTopoMap terrain, Esri National Geographic, a vintage atlas look (National Geographic with a sepia filter) and Esri Light Gray. If a style can't load, the map falls back to OpenStreetMap.

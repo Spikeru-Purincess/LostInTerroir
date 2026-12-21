@@ -9,6 +9,8 @@ const MAP_STYLES = {
   satellite: { name: 'Satellite, no place names (Esri)', url: ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', attribution: '&copy; Esri, Maxar, Earthstar Geographics', maxNativeZoom: 18 },
   terrain:   { name: 'Terrain (OpenTopoMap)', url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', attribution: '&copy; <a href="https://opentopomap.org">OpenTopoMap</a>, OpenStreetMap', maxNativeZoom: 17 },
   natgeo:    { name: 'National Geographic style (Esri)', url: ESRI + 'NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}', attribution: '&copy; Esri, National Geographic, Garmin, HERE', maxNativeZoom: 16 },
+  // Our own look: the National Geographic map aged with sepia tones on parchment.
+  vintage:   { name: 'Vintage atlas (our own style)', url: ESRI + 'NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}', attribution: '&copy; Esri, National Geographic, Garmin, HERE', maxNativeZoom: 16, look: 'vintage' },
   grey:      { name: 'Plain grey, few place names (Esri)', url: ESRI + 'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', attribution: ESRI_ATTR, maxNativeZoom: 16 },
 };
 const DEFAULT_STYLE = 'topo';
@@ -17,7 +19,11 @@ function makeTiles(map, style, isBackup = false) {
   if (map._tiles) map.removeLayer(map._tiles);
   const t = MAP_STYLES[style] || MAP_STYLES[DEFAULT_STYLE];
   map._style = style;
-  map._tiles = L.tileLayer(t.url, { attribution: t.attribution, maxNativeZoom: t.maxNativeZoom, maxZoom: 19, subdomains: 'abc' }).addTo(map);
+  map._tiles = L.tileLayer(t.url, {
+    attribution: t.attribution, maxNativeZoom: t.maxNativeZoom, maxZoom: 19, subdomains: 'abc',
+    className: t.look ? 'tiles-' + t.look : '',
+  }).addTo(map);
+  map.getContainer().classList.toggle('map-vintage', t.look === 'vintage');
   // If a style can't be loaded, fall back to the standard OpenStreetMap map.
   if (!isBackup && style !== 'standard') {
     let loaded = 0, failed = 0;
