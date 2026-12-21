@@ -10,7 +10,11 @@ const { Server } = require('socket.io');
 const PORT = process.env.PORT || 3000;
 const MOD_PASSWORD = process.env.MOD_PASSWORD || 'vin';
 const ROUND_SECONDS = Number(process.env.ROUND_SECONDS || 30);
-const POINTS = [3, 2, 1]; // closest, second, third
+// Points per round: 1000 for a perfect pin, fewer the further away.
+// 100 km ≈ 905, 500 km ≈ 607, 1000 km ≈ 368, 3000 km ≈ 50.
+const MAX_POINTS = 1000;
+const POINTS_SCALE_KM = Number(process.env.POINTS_SCALE_KM || 1000);
+const pointsFor = (km) => Math.round(MAX_POINTS * Math.exp(-km / POINTS_SCALE_KM));
 const DATA_FILE = path.join(__dirname, 'data', 'questions.json');
 
 const app = express();
@@ -162,13 +166,13 @@ function closeRound() {
     .filter(([teamId]) => state.teams[teamId])
     .map(([teamId, g]) => ({ teamId, name: state.teams[teamId].name, lat: g.lat, lng: g.lng, km: haversineKm(g, q) }));
   rows.sort((a, b) => a.km - b.km);
-  // Equal distance (rounded to 0.1 km) shares the same place and points.
+  // Equal distance (rounded to 0.1 km) shares the same place.
   let rank = 0, prevKm = null;
   rows.forEach((r, i) => {
     const k = Math.round(r.km * 10);
     if (k !== prevKm) { rank = i + 1; prevKm = k; }
     r.rank = rank;
-    r.points = POINTS[rank - 1] || 0;
+    r.points = pointsFor(r.km);
     state.teams[r.teamId].score += r.points;
   });
   // Teams with no guess are listed last with 0 points.

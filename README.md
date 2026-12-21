@@ -1,6 +1,6 @@
 # Lost in Terroir 🍷
 
-A live map quiz for wine nights. Teams join on their phones, read the question, and drop a pin on a world map within 30 seconds. The closest team gets 3 points, second gets 2, third gets 1. After three rounds everyone sees the final leaderboard.
+A live map quiz for wine nights. Teams join on their phones, read the question, and drop a pin on a world map within 30 seconds. Every team scores up to 1000 points per round depending on how close the pin is (about 900 at 100 km, 600 at 500 km, 370 at 1000 km). After three rounds everyone sees the final leaderboard.
 
 ## Pages
 
@@ -23,6 +23,7 @@ A live map quiz for wine nights. Teams join on their phones, read the question, 
 | --- | --- | --- |
 | `MOD_PASSWORD` | `vin` | Password for the moderator page |
 | `ROUND_SECONDS` | `30` | Seconds per round |
+| `POINTS_SCALE_KM` | `1000` | Smaller makes scoring stricter (points drop faster with distance) |
 | `PORT` | `3000` | Port the server listens on |
 
 ## Run it on your own computer
