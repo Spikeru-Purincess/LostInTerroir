@@ -53,7 +53,7 @@ function ensureMap() {
 
 function placeMine(latlng) {
   if (myMarker) myMarker.setLatLng(latlng);
-  else myMarker = L.marker(latlng, { icon: dotIcon(), zIndexOffset: 500 }).addTo(layer);
+  else myMarker = L.marker(latlng, { icon: glassIcon('You', true), zIndexOffset: 500 }).addTo(layer);
 }
 
 function setHint(text, ok = false) {
@@ -125,6 +125,7 @@ function render() {
   } else if (st.phase === 'reveal') {
     $('tbTimer').textContent = '';
     $('tbTimer').classList.remove('low');
+    $('timeBar').classList.add('hidden');
     setHint('');
     const q = st.question;
     const a = [q.lat, q.lng];
@@ -132,11 +133,15 @@ function render() {
     myMarker = null;
     const res = team.result;
     const pts = [a];
+    // Everyone else's guesses: glasses without names.
+    (st.pins || []).filter((g) => g.teamId !== team.id).forEach((g) => {
+      L.marker([g.lat, nearLng(g.lng, a[1])], { icon: glassIcon(), zIndexOffset: 100 }).addTo(layer);
+    });
     if (res && res.lat != null) {
       const p = [res.lat, nearLng(res.lng, a[1])];
       pts.push(p);
       L.polyline([a, p], { color: '#1f5fa8', weight: 3, dashArray: '5 7' }).addTo(layer);
-      L.marker(p, { icon: teamIcon('You', true) }).addTo(layer);
+      L.marker(p, { icon: glassIcon('You', true), zIndexOffset: 500 }).addTo(layer);
     }
     L.marker(a, { icon: answerIcon(), zIndexOffset: 1000 }).addTo(layer);
     if (newView) {
@@ -144,7 +149,7 @@ function render() {
       else map.setView(a, 5, { animate: false });
     }
     $('sheet').classList.remove('hidden');
-    $('sAnswer').textContent = q.answer ? `🍷 ${q.answer}` : '🍷 Here is the answer';
+    $('sAnswer').textContent = q.answer ? `Answer: ${q.answer}` : 'Here is the answer';
     if (!res || res.km == null) {
       $('sDist').textContent = 'You did not place a pin this round.';
     } else {
@@ -160,6 +165,12 @@ function tick() {
   const s = secondsLeft(st.endsAt);
   $('tbTimer').textContent = s + ' s';
   $('tbTimer').classList.toggle('low', s <= 10);
+  // Shrinking bar under the question; the full width is the round length.
+  const total = Math.max(st.roundSeconds, s);
+  const bar = $('timeBar');
+  bar.classList.remove('hidden');
+  bar.classList.toggle('low', s <= 10);
+  bar.firstElementChild.style.width = Math.max(0, Math.min(100, ((st.endsAt - (Date.now() + clockOffset)) / (total * 1000)) * 100)) + '%';
   if (s <= 0) setHint(team && team.guess ? 'Time is up! Pin locked in ✓' : 'Time is up!', !!(team && team.guess));
 }
 setInterval(tick, 250);

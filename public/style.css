@@ -50,11 +50,16 @@ textarea { resize: vertical; min-height: 60px; }
 .question-bar .label { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .question-bar .text { font-size: 1.15rem; font-weight: 650; margin-top: 2px; }
 .timer {
-  min-width: 56px; text-align: center; font-variant-numeric: tabular-nums;
-  font-weight: 800; font-size: 1.2rem; background: rgba(255,255,255,.18); border-radius: 999px; padding: 4px 10px;
+  min-width: 78px; text-align: center; font-variant-numeric: tabular-nums;
+  font-weight: 900; font-size: 1.7rem; background: #fff; color: var(--wine);
+  border-radius: 999px; padding: 4px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.25);
 }
 .timer:empty { display: none; }
-.timer.low { background: #ffd54a; color: var(--ink); }
+.timer.low { background: #ffd54a; color: var(--ink); animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.12); } }
+.time-bar { height: 10px; background: #eadfd3; }
+.time-bar > div { height: 100%; width: 100%; background: var(--wine); transition: width .25s linear; }
+.time-bar.low > div { background: #e0a800; }
 .map-wrap { position: relative; flex: 1; min-height: 0; }
 #map, .map { position: absolute; inset: 0; }
 .map-hint {
@@ -99,7 +104,15 @@ textarea { resize: vertical; min-height: 60px; }
   width: 22px; height: 22px; border-radius: 50%; background: #1f5fa8; border: 3px solid #fff;
   box-shadow: 0 2px 6px rgba(0,0,0,.4); transform: translate(-50%, -50%);
 }
-.pin-answer { font-size: 34px; line-height: 1; transform: translate(-50%, -90%); filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+.pin-answer { width: max-content; line-height: 0; transform: translate(-50%, -100%); filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+.pin-glass { width: max-content; position: relative; transform: translate(-50%, -100%); line-height: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+.pin-glass .g { font-size: 24px; display: block; }
+.pin-glass.me .g { font-size: 32px; }
+.pin-label {
+  position: absolute; left: 50%; top: -22px; transform: translateX(-50%);
+  background: #1f5fa8; color: #fff; font-weight: 800; font-size: 12px; padding: 2px 8px;
+  border-radius: 999px; border: 2px solid #fff; white-space: nowrap;
+}
 .leaflet-div-icon { background: none; border: 0; }
 
 /* ---------- host (laptop) ---------- */
@@ -163,3 +176,4 @@ label.check input { width: auto; }
 .time-adjust button { flex: 1; padding: 8px; }
 .round-len { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: .95rem; color: var(--muted); }
 .round-len input { width: 90px; }
+.pin-glass:not(.me) .pin-label { background: var(--wine); }

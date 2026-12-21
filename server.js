@@ -107,7 +107,8 @@ function publicState() {
     s.question.answer = q.answer;
     s.question.lat = q.lat;
     s.question.lng = q.lng;
-    s.roundResults = (state.results[state.round] || []).map(({ teamId, name, km, rank, points }) => ({ teamId, name, km, rank, points }));
+    // Every team's pin, without names, so phones can show all guesses at the reveal.
+    s.pins = (state.results[state.round] || []).filter((r) => r.lat != null).map(({ teamId, lat, lng }) => ({ teamId, lat, lng }));
   }
   return s;
 }

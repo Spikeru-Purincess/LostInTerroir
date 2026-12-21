@@ -52,7 +52,20 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 const teamIcon = (name, me = false) => L.divIcon({ className: '', html: `<span class="pin-team${me ? ' me' : ''}">${esc(name)}</span>`, iconSize: [0, 0] });
 const dotIcon = () => L.divIcon({ className: '', html: '<div class="pin-dot"></div>', iconSize: [0, 0] });
-const answerIcon = () => L.divIcon({ className: '', html: '<div class="pin-answer">🍷</div>', iconSize: [0, 0] });
+const BOTTLE_SVG = `<svg viewBox="0 0 24 64" width="22" height="58" aria-label="Correct answer">
+  <path d="M9 2h6v14c0 3 6 6 6 13v31a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V29c0-7 6-10 6-13z" fill="#4f1024" stroke="#fff" stroke-width="1.8"/>
+  <rect x="8.5" y="1" width="7" height="6" rx="1" fill="#c9a227" stroke="#fff" stroke-width="1.2"/>
+  <rect x="5" y="34" width="14" height="14" rx="1.5" fill="#fbf6ef"/>
+  <path d="M8 39h8M8 43h6" stroke="#7b1e3a" stroke-width="1.6"/>
+</svg>`;
+// The correct answer: a wine bottle standing on the spot.
+const answerIcon = () => L.divIcon({ className: '', html: `<div class="pin-answer">${BOTTLE_SVG}</div>`, iconSize: [0, 0] });
+// A guess: a wine glass, optionally with a label such as "You".
+const glassIcon = (label = '', me = false) => L.divIcon({
+  className: '',
+  html: `<div class="pin-glass${me ? ' me' : ''}"><span class="g">🍷</span>${label ? `<span class="pin-label">${esc(label)}</span>` : ''}</div>`,
+  iconSize: [0, 0],
+});
 
 function fmtKm(km) {
   if (km == null) return '–';

@@ -247,7 +247,7 @@ function drawGameMap() {
   $('banner').classList.add('hidden');
 
   if (hs.phase === 'question') {
-    hs.guesses.forEach((g) => L.marker([g.lat, g.lng], { icon: teamIcon(g.name) }).addTo(gameLayer));
+    hs.guesses.forEach((g) => L.marker([g.lat, g.lng], { icon: glassIcon(g.name) }).addTo(gameLayer));
     if (phaseChanged) map.flyTo([30, 10], 2);
   } else if ((hs.phase === 'reveal' || hs.phase === 'final') && hs.question && hs.question.lat != null) {
     const a = [hs.question.lat, hs.question.lng];
@@ -256,7 +256,7 @@ function drawGameMap() {
       const p = [x.lat, nearLng(x.lng, a[1])];
       pts.push(p);
       L.polyline([a, p], { color: '#7b1e3a', weight: 2, opacity: .6, dashArray: '4 6' }).addTo(gameLayer);
-      L.marker(p, { icon: teamIcon(`${x.rank}. ${x.name}`) }).addTo(gameLayer);
+      L.marker(p, { icon: glassIcon(`${x.rank}. ${x.name}`) }).addTo(gameLayer);
     });
     L.marker(a, { icon: answerIcon(), zIndexOffset: 1000 }).addTo(gameLayer);
     if (phaseChanged) {
