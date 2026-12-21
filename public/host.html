@@ -31,13 +31,17 @@
         <button id="tabGame">Run the game</button>
       </div>
 
+      <div class="panel style-picker">
+        <label for="mapStyle"><b>Map style</b> <span class="muted">(for everyone, changes right away)</span></label>
+        <select id="mapStyle"></select>
+      </div>
+
       <!-- Setup -->
       <section id="setup">
         <p class="muted" style="margin-top:0">Write each question, then click <b>Set location</b> and click the correct spot on the map (or search for a place).</p>
         <div id="qlist"></div>
         <div class="stack">
           <button class="secondary" id="addQ">+ Add question</button>
-          <label class="check"><input type="checkbox" id="hideLabels"> Hide place names on the players' map</label>
           <div><button id="saveQ">Save questions</button><span id="savedNote" class="saved-note"></span></div>
           <div class="error" id="setupError"></div>
         </div>

@@ -1,37 +1,32 @@
 // Shared bits for the player and moderator pages.
-// Map images (no API keys needed). Esri's topographic map with place names by default,
-// Esri's light grey base map when place names are hidden, and OpenStreetMap as a backup.
+// Map styles the moderator can choose from. None of them need an API key.
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+const ESRI_ATTR = '&copy; Esri, HERE, Garmin, USGS, OpenStreetMap';
 const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
-const TILES = {
-  labels: {
-    url: ESRI + 'World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-    attribution: '&copy; Esri, HERE, Garmin, USGS, OpenStreetMap',
-    maxNativeZoom: 18,
-  },
-  noLabels: {
-    url: ESRI + 'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-    attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap',
-    maxNativeZoom: 16,
-  },
-  backup: { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: OSM_ATTR, maxNativeZoom: 19 },
+const MAP_STYLES = {
+  topo:      { name: 'Topographic (Esri)', url: ESRI + 'World_Topo_Map/MapServer/tile/{z}/{y}/{x}', attribution: ESRI_ATTR, maxNativeZoom: 18 },
+  standard:  { name: 'Standard (OpenStreetMap)', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: OSM_ATTR, maxNativeZoom: 19 },
+  satellite: { name: 'Satellite, no place names (Esri)', url: ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', attribution: '&copy; Esri, Maxar, Earthstar Geographics', maxNativeZoom: 18 },
+  terrain:   { name: 'Terrain (OpenTopoMap)', url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', attribution: '&copy; <a href="https://opentopomap.org">OpenTopoMap</a>, OpenStreetMap', maxNativeZoom: 17 },
+  natgeo:    { name: 'National Geographic style (Esri)', url: ESRI + 'NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}', attribution: '&copy; Esri, National Geographic, Garmin, HERE', maxNativeZoom: 16 },
+  grey:      { name: 'Plain grey, few place names (Esri)', url: ESRI + 'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', attribution: ESRI_ATTR, maxNativeZoom: 16 },
 };
+const DEFAULT_STYLE = 'topo';
 
-function makeTiles(map, labels, style) {
+function makeTiles(map, style, isBackup = false) {
   if (map._tiles) map.removeLayer(map._tiles);
-  style = style || (labels ? 'labels' : 'noLabels');
-  const t = TILES[style];
-  map._labels = labels;
-  map._tiles = L.tileLayer(t.url, { attribution: t.attribution, maxNativeZoom: t.maxNativeZoom, maxZoom: 19 }).addTo(map);
-  // If Esri's map can't be loaded, fall back to OpenStreetMap.
-  if (style !== 'backup') {
+  const t = MAP_STYLES[style] || MAP_STYLES[DEFAULT_STYLE];
+  map._style = style;
+  map._tiles = L.tileLayer(t.url, { attribution: t.attribution, maxNativeZoom: t.maxNativeZoom, maxZoom: 19, subdomains: 'abc' }).addTo(map);
+  // If a style can't be loaded, fall back to the standard OpenStreetMap map.
+  if (!isBackup && style !== 'standard') {
     let loaded = 0, failed = 0;
     map._tiles.on('tileload', () => loaded++);
-    map._tiles.on('tileerror', () => { if (++failed >= 4 && loaded === 0) makeTiles(map, labels, 'backup'); });
+    map._tiles.on('tileerror', () => { if (++failed >= 4 && loaded === 0) { makeTiles(map, 'standard', true); map._style = style; } });
   }
 }
 
-function makeMap(el, { labels = true } = {}) {
+function makeMap(el, { style = DEFAULT_STYLE } = {}) {
   const map = L.map(el, {
     worldCopyJump: true,
     minZoom: 2,
@@ -40,12 +35,12 @@ function makeMap(el, { labels = true } = {}) {
     maxBounds: [[-85, -100000], [85, 100000]],
     maxBoundsViscosity: 1,
   }).setView([30, 10], 2);
-  makeTiles(map, labels);
+  makeTiles(map, style);
   return map;
 }
 
-function setMapLabels(map, labels) {
-  if (map._labels !== labels) makeTiles(map, labels);
+function setMapStyle(map, style) {
+  if (style && map._style !== style) makeTiles(map, style);
 }
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

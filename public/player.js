@@ -36,7 +36,7 @@ socket.on('team', (t) => {
 // ---------- map ----------
 function ensureMap() {
   if (map) { map.invalidateSize(); return; }
-  map = makeMap($('map'), { labels: !(st && st.hideLabels) });
+  map = makeMap($('map'), { style: st ? st.mapStyle : DEFAULT_STYLE });
   layer = L.layerGroup().addTo(map);
   map.on('click', (e) => {
     if (!st || st.phase !== 'question' || !team || secondsLeft(st.endsAt) <= 0) return;
@@ -100,7 +100,7 @@ function render() {
   // question or reveal
   show('gameView');
   ensureMap();
-  setMapLabels(map, !st.hideLabels);
+  setMapStyle(map, st.mapStyle);
   $('tbTeam').textContent = team.name;
   $('tbScore').textContent = `${team.score} p`;
   $('qLabel').textContent = `Round ${st.round + 1} of ${st.totalRounds}`;

@@ -15,6 +15,7 @@ const DEFAULT_ROUND_SECONDS = Number(process.env.ROUND_SECONDS || 60);
 const MAX_POINTS = 1000;
 const POINTS_SCALE_KM = Number(process.env.POINTS_SCALE_KM || 1000);
 const pointsFor = (km) => Math.round(MAX_POINTS * Math.exp(-km / POINTS_SCALE_KM));
+const MAP_STYLES = ['topo', 'standard', 'satellite', 'terrain', 'natgeo', 'grey'];
 const DATA_FILE = path.join(__dirname, 'data', 'questions.json');
 
 const app = express();
@@ -46,7 +47,7 @@ function saveQuestions() {
 
 const state = {
   questions: loadQuestions(),
-  hideLabels: false,       // hide place names on the players' map
+  mapStyle: 'topo',        // map style for everyone, chosen by the moderator
   roundSeconds: DEFAULT_ROUND_SECONDS, // length of the next round; the moderator can change it
   phase: 'lobby',          // lobby | question | reveal | final
   round: -1,               // index into questions
@@ -94,7 +95,7 @@ function publicState() {
     phase: state.phase,
     round: state.round,
     totalRounds: qs.length,
-    hideLabels: state.hideLabels,
+    mapStyle: state.mapStyle,
     endsAt: state.endsAt,
     serverNow: Date.now(),
     roundSeconds: state.roundSeconds,
@@ -285,7 +286,7 @@ io.on('connection', (socket) => {
     fn(...args);
   };
 
-  socket.on('host:saveQuestions', hostOnly(({ questions, hideLabels } = {}, cb = () => {}) => {
+  socket.on('host:saveQuestions', hostOnly(({ questions } = {}, cb = () => {}) => {
     if (state.phase === 'question') return cb({ error: 'Wait until the current round is over.' });
     if (!Array.isArray(questions)) return cb({ error: 'Bad data.' });
     state.questions = questions.slice(0, 20).map((q) => ({
@@ -294,7 +295,6 @@ io.on('connection', (socket) => {
       lat: q.lat == null || q.lat === '' ? null : Number(q.lat),
       lng: q.lng == null || q.lng === '' ? null : normLng(Number(q.lng)),
     }));
-    if (typeof hideLabels === 'boolean') state.hideLabels = hideLabels;
     saveQuestions();
     cb({ ok: true });
     broadcast();
@@ -303,6 +303,13 @@ io.on('connection', (socket) => {
   socket.on('host:start', hostOnly(({ index } = {}, cb = () => {}) => {
     const err = startRound(Number(index));
     cb(err ? { error: err } : { ok: true });
+  }));
+
+  socket.on('host:setMapStyle', hostOnly(({ style } = {}, cb = () => {}) => {
+    if (!MAP_STYLES.includes(style)) return cb({ error: 'Unknown map style.' });
+    state.mapStyle = style;
+    cb({ ok: true });
+    broadcast();
   }));
 
   // Length of the next rounds, in seconds.

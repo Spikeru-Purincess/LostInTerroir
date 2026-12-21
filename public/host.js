@@ -30,7 +30,7 @@ socket.on('connect', () => { const p = sessionStorage.getItem('modPass'); if (p)
 
 // ---------- map ----------
 function initMap() {
-  map = makeMap($('map'));
+  map = makeMap($('map'), { style: hs ? hs.mapStyle : DEFAULT_STYLE });
   setupLayer = L.layerGroup().addTo(map);
   gameLayer = L.layerGroup().addTo(map);
   map.on('click', (e) => {
@@ -144,14 +144,13 @@ function drawSetupMarkers() {
 }
 
 $('addQ').onclick = () => { draft.push({ text: '', answer: '', lat: null, lng: null }); markDirty(); renderSetup(); };
-$('hideLabels').onchange = markDirty;
 $('saveQ').onclick = () => {
   $('setupError').textContent = '';
   const missing = draft.findIndex((q) => !q.text.trim() || q.lat == null);
-  socket.emit('host:saveQuestions', { questions: draft, hideLabels: $('hideLabels').checked }, (res) => {
+  socket.emit('host:saveQuestions', { questions: draft }, (res) => {
     if (res.error) { $('setupError').textContent = res.error; return; }
     dirty = false;
-    localStorage.setItem('cwQuestions', JSON.stringify({ questions: draft, hideLabels: $('hideLabels').checked }));
+    localStorage.setItem('cwQuestions', JSON.stringify({ questions: draft }));
     $('savedNote').style.color = '';
     $('savedNote').textContent = missing >= 0 ? `Saved. Question ${missing + 1} is missing text or a location and will be skipped.` : 'Saved ✓';
   });
@@ -276,9 +275,10 @@ function render() {
     if (serverEmpty && local && local.questions.some((q) => q.text.trim() || q.lat != null)) {
       draft = local.questions;
       socket.emit('host:saveQuestions', local, () => {});
+      const savedStyle = localStorage.getItem('cwMapStyle');
+      if (savedStyle) socket.emit('host:setMapStyle', { style: savedStyle }, () => {});
       $('savedNote').textContent = 'Restored your saved questions ✓';
     }
-    $('hideLabels').checked = hs.hideLabels;
     renderSetup();
   }
   renderGame();
@@ -290,9 +290,10 @@ $('resetAll').onclick = () => { if (confirm('Start a brand new game? All teams w
 socket.on('hostState', (s) => {
   syncClock(s.serverNow);
   hs = s;
+  if (document.activeElement !== $('mapStyle')) $('mapStyle').value = s.mapStyle;
+  if (map) setMapStyle(map, s.mapStyle);
   if (!dirty && draft && JSON.stringify(draft) !== JSON.stringify(s.questions)) {
     draft = JSON.parse(JSON.stringify(s.questions));
-    $('hideLabels').checked = s.hideLabels;
     renderSetup();
   }
   render();
@@ -302,3 +303,12 @@ setInterval(() => { if (hs && hs.phase === 'question') $('gStatus').textContent 
 
 document.querySelectorAll('#timeAdjust button').forEach((b) => (b.onclick = () => act('host:adjustTime', { delta: Number(b.dataset.delta) })));
 $('roundSeconds').addEventListener('change', () => act('host:setSeconds', { seconds: Number($('roundSeconds').value) }));
+
+// Map style picker
+Object.entries(MAP_STYLES).forEach(([key, s]) => $('mapStyle').add(new Option(s.name, key)));
+$('mapStyle').addEventListener('change', () => {
+  const style = $('mapStyle').value;
+  if (map) setMapStyle(map, style);
+  localStorage.setItem('cwMapStyle', style);
+  socket.emit('host:setMapStyle', { style }, () => {});
+});
