@@ -3,6 +3,8 @@ const TILE_URLS = {
   labels: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
   noLabels: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png',
 };
+// Backup map if CARTO's images can't be loaded (blocked network, ad blocker, outage).
+const OSM_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
 function makeMap(el, { labels = true } = {}) {
@@ -11,17 +13,29 @@ function makeMap(el, { labels = true } = {}) {
     minZoom: 2,
     maxZoom: 16,
     zoomSnap: 0.5,
-    maxBounds: [[-85, -Infinity], [85, Infinity]],
+    maxBounds: [[-85, -100000], [85, 100000]],
     maxBoundsViscosity: 1,
   }).setView([30, 10], 2);
   map._tiles = L.tileLayer(labels ? TILE_URLS.labels : TILE_URLS.noLabels, {
     attribution: TILE_ATTR, subdomains: 'abcd', maxZoom: 19,
   }).addTo(map);
+  let loaded = 0, failed = 0;
+  map._tiles.on('tileload', () => loaded++);
+  map._tiles.on('tileerror', () => {
+    if (++failed >= 4 && loaded === 0 && !map._usingOsm) {
+      map._usingOsm = true;
+      map._tiles.setUrl(OSM_URL);
+      map.attributionControl.removeAttribution(TILE_ATTR);
+      map.attributionControl.addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>');
+    }
+  });
   return map;
 }
 
 function setMapLabels(map, labels) {
-  map._tiles.setUrl(labels ? TILE_URLS.labels : TILE_URLS.noLabels);
+  if (map._usingOsm) return;
+  const url = labels ? TILE_URLS.labels : TILE_URLS.noLabels;
+  if (map._tiles._url !== url) map._tiles.setUrl(url);
 }
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
