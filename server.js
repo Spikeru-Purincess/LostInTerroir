@@ -1,4 +1,4 @@
-// Closest wins – a live map quiz.
+// Lost in Terroir – a live map quiz.
 // One small Node server: serves the pages and keeps the game state in memory.
 const path = require('path');
 const fs = require('fs');
@@ -316,6 +316,6 @@ io.on('connection', (socket) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Closest wins running on http://localhost:${PORT}  (moderator: /host)`);
+  console.log(`Lost in Terroir running on http://localhost:${PORT}  (moderator: /host)`);
   if (!process.env.MOD_PASSWORD) console.log('Moderator password is the default "vin". Set MOD_PASSWORD to change it.');
 });

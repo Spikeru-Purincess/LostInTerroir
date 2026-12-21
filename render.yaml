@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: closest-wins
+    name: lost-in-terroir
     runtime: node
     plan: free
     buildCommand: npm install

@@ -1,4 +1,4 @@
-# Closest wins 🍷
+# Lost in Terroir 🍷
 
 A live map quiz for wine nights. Teams join on their phones, read the question, and drop a pin on a world map within 30 seconds. The closest team gets 3 points, second gets 2, third gets 1. After three rounds everyone sees the final leaderboard.
 

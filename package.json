@@ -1,5 +1,5 @@
 {
-  "name": "closest-wins",
+  "name": "lost-in-terroir",
   "version": "1.0.0",
   "description": "Live wine map quiz: teams drop a pin, closest wins",
   "main": "server.js",
