@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#7b1e3a">
+  <title>Closest wins</title>
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="player">
+    <!-- Join -->
+    <div id="joinView" class="center-card hidden">
+      <div class="big-emoji">🍷</div>
+      <h1>Closest wins</h1>
+      <p class="muted">The wine map quiz. Drop your pin closest to the answer.</p>
+      <form id="joinForm">
+        <input id="teamName" maxlength="30" placeholder="Team name" autocomplete="off" required>
+        <button type="submit">Join the quiz</button>
+        <div class="error" id="joinError"></div>
+      </form>
+    </div>
+
+    <!-- Waiting -->
+    <div id="waitView" class="center-card hidden">
+      <div class="big-emoji">🍇</div>
+      <h1 id="waitTitle"></h1>
+      <p class="muted" id="waitText"></p>
+      <button class="secondary hidden" id="leaveBtn" style="margin-top:12px">Change team name</button>
+    </div>
+
+    <!-- Final -->
+    <div id="finalView" class="center-card hidden">
+      <div class="big-emoji">🏆</div>
+      <h1>Final results</h1>
+      <p class="muted" id="finalMine"></p>
+      <ol class="leaderboard" id="finalList"></ol>
+    </div>
+
+    <!-- Game (question + reveal) -->
+    <div id="gameView" class="player hidden" style="height:100%">
+      <div class="topbar">
+        <span class="team" id="tbTeam"></span>
+        <span class="score" id="tbScore"></span>
+        <span class="timer" id="tbTimer"></span>
+      </div>
+      <div class="question-bar">
+        <div class="label" id="qLabel"></div>
+        <div class="text" id="qText"></div>
+      </div>
+      <div class="map-wrap">
+        <div id="map"></div>
+        <div class="map-hint" id="hint"></div>
+        <div class="result-sheet hidden" id="sheet">
+          <div class="answer" id="sAnswer"></div>
+          <div class="line" id="sDist"></div>
+          <div class="line muted" id="sNext"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/common.js"></script>
+  <script src="/player.js"></script>
+</body>
+</html>

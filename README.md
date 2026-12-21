@@ -1,0 +1,43 @@
+# Closest wins 🍷
+
+A live map quiz for wine nights. Teams join on their phones, read the question, and drop a pin on a world map within 30 seconds. The closest team gets 3 points, second gets 2, third gets 1. After three rounds everyone sees the final leaderboard.
+
+## Pages
+
+- **Players:** `/` on any phone. Enter a team name and wait for the round to start.
+- **Moderator:** `/host` on a laptop. Log in with the moderator password.
+
+## Running a quiz
+
+1. Open `/host`, go to **Questions**, write each question and the answer, then click **Set location** and click the correct spot on the map (or search for the place). Click **Save questions**.
+2. Share the player link. Teams show up under **Run the game** as they join.
+3. Click **Start round 1**. Players have 30 seconds. You can end a round early with **End round now**.
+4. After each round the correct spot is shown on every phone, and your laptop shows every pin with a ranked list.
+5. After the last round, click **Show final results to everyone**.
+
+**Restart game** keeps the teams and sets scores to 0. **New game** removes all teams.
+
+## Settings
+
+| Environment variable | Default | What it does |
+| --- | --- | --- |
+| `MOD_PASSWORD` | `vin` | Password for the moderator page |
+| `ROUND_SECONDS` | `30` | Seconds per round |
+| `PORT` | `3000` | Port the server listens on |
+
+## Run it on your own computer
+
+```bash
+npm install
+npm start
+```
+
+Then open http://localhost:3000 and http://localhost:3000/host.
+
+## Hosting
+
+The repository includes `render.yaml` for [Render](https://render.com)'s free plan. Create a new Blueprint from this repository and set `MOD_PASSWORD`.
+
+The free plan sleeps after about 15 minutes without visitors and forgets the game when it does. Open the moderator page a minute before the quiz to wake it. Your saved questions come back automatically from the laptop you saved them on.
+
+Map data © OpenStreetMap contributors, map tiles © CARTO.

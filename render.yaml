@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: closest-wins
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: MOD_PASSWORD
+        sync: false

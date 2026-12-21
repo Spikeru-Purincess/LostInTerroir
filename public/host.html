@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Closest wins – Moderator</title>
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- Login -->
+  <div id="login" class="player">
+    <div class="center-card">
+      <div class="big-emoji">🍷</div>
+      <h1>Moderator</h1>
+      <p class="muted">Closest wins</p>
+      <form id="loginForm">
+        <input id="password" type="password" placeholder="Moderator password" autocomplete="current-password" required>
+        <button type="submit">Log in</button>
+        <div class="error" id="loginError"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Moderator app -->
+  <div id="app" class="host hidden">
+    <aside>
+      <header><span class="brand">🍷 Closest wins</span><span class="muted">Moderator</span></header>
+      <div class="tabs">
+        <button id="tabSetup" class="active">Questions</button>
+        <button id="tabGame">Run the game</button>
+      </div>
+
+      <!-- Setup -->
+      <section id="setup">
+        <p class="muted" style="margin-top:0">Write each question, then click <b>Set location</b> and click the correct spot on the map (or search for a place).</p>
+        <div id="qlist"></div>
+        <div class="stack">
+          <button class="secondary" id="addQ">+ Add question</button>
+          <label class="check"><input type="checkbox" id="hideLabels"> Hide place names on the players' map</label>
+          <div><button id="saveQ">Save questions</button><span id="savedNote" class="saved-note"></span></div>
+          <div class="error" id="setupError"></div>
+        </div>
+      </section>
+
+      <!-- Game -->
+      <section id="game" class="hidden">
+        <div class="panel join-info">
+          Players join at <code id="joinUrl"></code>
+        </div>
+        <div class="panel">
+          <div class="status-big" id="gStatus"></div>
+          <div class="host-q" id="gQuestion"></div>
+          <div class="muted" id="gSub"></div>
+          <div class="stack" style="margin-top:12px" id="gButtons"></div>
+          <div class="error" id="gameError"></div>
+        </div>
+        <div class="panel" id="resultsPanel">
+          <h2 id="resultsTitle">Round results</h2>
+          <table class="results"><thead><tr><th>#</th><th>Team</th><th class="num">Distance</th><th class="num">Pts</th></tr></thead><tbody id="resultsBody"></tbody></table>
+        </div>
+        <div class="panel">
+          <h2>Teams (<span id="teamCount">0</span>)</h2>
+          <ul class="team-list" id="teamList"></ul>
+        </div>
+        <div class="panel stack">
+          <button class="danger" id="resetKeep">Restart game (keep teams)</button>
+          <button class="danger" id="resetAll">New game (remove all teams)</button>
+        </div>
+      </section>
+    </aside>
+    <main>
+      <div class="map-wrap">
+        <div id="map"></div>
+        <form class="search" id="searchForm">
+          <input id="searchInput" placeholder="Search for a place, e.g. Barolo or Napa Valley">
+          <button type="submit">Search</button>
+        </form>
+        <div class="search-results hidden" id="searchResults"></div>
+        <div class="banner hidden" id="banner"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/common.js"></script>
+  <script src="/host.js"></script>
+</body>
+</html>
