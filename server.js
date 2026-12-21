@@ -9,7 +9,7 @@ const { Server } = require('socket.io');
 
 const PORT = process.env.PORT || 3000;
 const MOD_PASSWORD = process.env.MOD_PASSWORD || 'vin';
-const ROUND_SECONDS = Number(process.env.ROUND_SECONDS || 30);
+const DEFAULT_ROUND_SECONDS = Number(process.env.ROUND_SECONDS || 60);
 // Points per round: 1000 for a perfect pin, fewer the further away.
 // 100 km ≈ 905, 500 km ≈ 607, 1000 km ≈ 368, 3000 km ≈ 50.
 const MAX_POINTS = 1000;
@@ -47,6 +47,7 @@ function saveQuestions() {
 const state = {
   questions: loadQuestions(),
   hideLabels: false,       // hide place names on the players' map
+  roundSeconds: DEFAULT_ROUND_SECONDS, // length of the next round; the moderator can change it
   phase: 'lobby',          // lobby | question | reveal | final
   round: -1,               // index into questions
   endsAt: 0,
@@ -96,7 +97,7 @@ function publicState() {
     hideLabels: state.hideLabels,
     endsAt: state.endsAt,
     serverNow: Date.now(),
-    roundSeconds: ROUND_SECONDS,
+    roundSeconds: state.roundSeconds,
     teamCount: Object.keys(state.teams).length,
     guessCount: Object.keys(state.guesses).length,
     question: q && state.phase !== 'lobby' ? { text: q.text } : null,
@@ -151,11 +152,16 @@ function startRound(index) {
   state.round = index;
   state.phase = 'question';
   state.guesses = {};
-  state.endsAt = Date.now() + ROUND_SECONDS * 1000;
-  roundTimer = setTimeout(closeRound, ROUND_SECONDS * 1000 + 500); // small grace for late taps
+  state.endsAt = Date.now() + state.roundSeconds * 1000;
+  scheduleClose();
   broadcast();
   sendAllTeams();
   return null;
+}
+
+function scheduleClose() {
+  clearTimeout(roundTimer);
+  roundTimer = setTimeout(closeRound, Math.max(0, state.endsAt - Date.now()) + 500); // small grace for late taps
 }
 
 function closeRound() {
@@ -296,6 +302,26 @@ io.on('connection', (socket) => {
   socket.on('host:start', hostOnly(({ index } = {}, cb = () => {}) => {
     const err = startRound(Number(index));
     cb(err ? { error: err } : { ok: true });
+  }));
+
+  // Length of the next rounds, in seconds.
+  socket.on('host:setSeconds', hostOnly(({ seconds } = {}, cb = () => {}) => {
+    seconds = Math.round(Number(seconds));
+    if (!Number.isFinite(seconds) || seconds < 5 || seconds > 600) return cb({ error: 'Choose between 5 and 600 seconds.' });
+    state.roundSeconds = seconds;
+    cb({ ok: true });
+    broadcast();
+  }));
+
+  // Add or remove time from the round that is running now.
+  socket.on('host:adjustTime', hostOnly(({ delta } = {}, cb = () => {}) => {
+    if (state.phase !== 'question') return cb({ error: 'No round is running.' });
+    delta = Number(delta);
+    if (!Number.isFinite(delta)) return cb({ error: 'Bad value.' });
+    state.endsAt = Math.max(Date.now() + 3000, state.endsAt + delta * 1000);
+    scheduleClose();
+    cb({ ok: true });
+    broadcast();
   }));
 
   socket.on('host:close', hostOnly((_, cb = () => {}) => { closeRound(); cb({ ok: true }); }));

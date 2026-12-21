@@ -173,6 +173,8 @@ function renderGame() {
   const r = hs.round + 1;
   const buttons = $('gButtons');
   buttons.innerHTML = '';
+  $('timeAdjust').classList.add('hidden');
+  if (document.activeElement !== $('roundSeconds')) $('roundSeconds').value = hs.roundSeconds;
   $('gQuestion').textContent = hs.question ? hs.question.text : '';
   const startBtn = (i) => btn(`Start round ${i + 1} of ${total}`, () => {
     if (dirty) { $('gameError').textContent = 'You have unsaved question changes. Save them on the Questions tab first.'; return; }
@@ -184,6 +186,7 @@ function renderGame() {
     $('gSub').textContent = total ? `${hs.teamCount} team(s) joined. ${total} question(s) ready.` : 'Add and save questions with a location first.';
     if (total) buttons.appendChild(startBtn(0));
   } else if (hs.phase === 'question') {
+    $('timeAdjust').classList.remove('hidden');
     $('gStatus').textContent = `Round ${r} of ${total} · ${secondsLeft(hs.endsAt)} s left`;
     $('gSub').textContent = `${hs.guessCount} of ${hs.teamCount} team(s) have placed a pin`;
     buttons.appendChild(btn('End round now', () => act('host:close'), 'secondary'));
@@ -296,3 +299,6 @@ socket.on('hostState', (s) => {
 });
 
 setInterval(() => { if (hs && hs.phase === 'question') $('gStatus').textContent = `Round ${hs.round + 1} of ${hs.totalRounds} · ${secondsLeft(hs.endsAt)} s left`; }, 250);
+
+document.querySelectorAll('#timeAdjust button').forEach((b) => (b.onclick = () => act('host:adjustTime', { delta: Number(b.dataset.delta) })));
+$('roundSeconds').addEventListener('change', () => act('host:setSeconds', { seconds: Number($('roundSeconds').value) }));

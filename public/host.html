@@ -52,7 +52,15 @@
           <div class="status-big" id="gStatus"></div>
           <div class="host-q" id="gQuestion"></div>
           <div class="muted" id="gSub"></div>
+          <div class="time-adjust hidden" id="timeAdjust">
+            <button class="secondary" data-delta="-15">−15 s</button>
+            <button class="secondary" data-delta="15">+15 s</button>
+            <button class="secondary" data-delta="30">+30 s</button>
+          </div>
           <div class="stack" style="margin-top:12px" id="gButtons"></div>
+          <label class="round-len">Seconds per round
+            <input type="number" id="roundSeconds" min="5" max="600" step="5">
+          </label>
           <div class="error" id="gameError"></div>
         </div>
         <div class="panel" id="resultsPanel">

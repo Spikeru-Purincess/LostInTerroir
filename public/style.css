@@ -158,3 +158,8 @@ table.results td.num, table.results th.num { text-align: right; font-variant-num
 label.check { display: flex; gap: 8px; align-items: center; font-size: .95rem; }
 label.check input { width: auto; }
 .saved-note { color: var(--ok); font-size: .9rem; margin-left: 6px; }
+
+.time-adjust { display: flex; gap: 8px; margin-top: 12px; }
+.time-adjust button { flex: 1; padding: 8px; }
+.round-len { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: .95rem; color: var(--muted); }
+.round-len input { width: 90px; }

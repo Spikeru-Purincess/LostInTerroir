@@ -1,6 +1,6 @@
 # Lost in Terroir 🍷
 
-A live map quiz for wine nights. Teams join on their phones, read the question, and drop a pin on a world map within 30 seconds. Every team scores up to 1000 points per round depending on how close the pin is (about 900 at 100 km, 600 at 500 km, 370 at 1000 km). After three rounds everyone sees the final leaderboard.
+A live map quiz for wine nights. Teams join on their phones, read the question, and drop a pin on a world map before the timer runs out (60 seconds by default). Every team scores up to 1000 points per round depending on how close the pin is (about 900 at 100 km, 600 at 500 km, 370 at 1000 km). After three rounds everyone sees the final leaderboard.
 
 ## Pages
 
@@ -11,7 +11,7 @@ A live map quiz for wine nights. Teams join on their phones, read the question, 
 
 1. Open `/host`, go to **Questions**, write each question and the answer, then click **Set location** and click the correct spot on the map (or search for the place). Click **Save questions**.
 2. Share the player link. Teams show up under **Run the game** as they join.
-3. Click **Start round 1**. Players have 30 seconds. You can end a round early with **End round now**.
+3. Click **Start round 1**. Players have 60 seconds by default. While a round runs you can add or remove time with **+15 s**, **+30 s** and **−15 s**, or end it with **End round now**. Change **Seconds per round** to set the length of the next rounds.
 4. After each round the correct spot is shown on every phone, and your laptop shows every pin with a ranked list.
 5. After the last round, click **Show final results to everyone**.
 
@@ -22,7 +22,7 @@ A live map quiz for wine nights. Teams join on their phones, read the question, 
 | Environment variable | Default | What it does |
 | --- | --- | --- |
 | `MOD_PASSWORD` | `vin` | Password for the moderator page |
-| `ROUND_SECONDS` | `30` | Seconds per round |
+| `ROUND_SECONDS` | `60` | Default seconds per round (the moderator can change it in the game) |
 | `POINTS_SCALE_KM` | `1000` | Smaller makes scoring stricter (points drop faster with distance) |
 | `PORT` | `3000` | Port the server listens on |
 
